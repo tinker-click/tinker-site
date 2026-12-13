@@ -1,0 +1,26 @@
+[Unit]
+Description=tinker.click signup endpoint
+After=network.target
+
+[Service]
+User=tinkerphp
+Group=tinkerphp
+EnvironmentFile=/etc/tinker-subscribe.env
+ExecStart=/usr/bin/python3 -I /opt/tinker-subscribe/subscribe_service.py
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# /var/lib/tinker-subscribe: the account deletion requests
+StateDirectory=tinker-subscribe
+StateDirectoryMode=0700
+UMask=0077
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

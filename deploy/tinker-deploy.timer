@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll GitHub for site changes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

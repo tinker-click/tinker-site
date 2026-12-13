@@ -1,0 +1,12 @@
+# Server secrets
+*.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Demo videos
+public/secret/
+public/downloads/

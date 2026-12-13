@@ -1,0 +1,22 @@
+[Unit]
+Description=tinker.click published apps
+After=network.target
+
+[Service]
+User=tinkerphp
+Group=tinkerphp
+EnvironmentFile=/etc/tinker-pages.env
+ExecStart=/usr/bin/python3 -I /opt/tinker-subscribe/pages_service.py
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

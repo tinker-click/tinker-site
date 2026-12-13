@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The site's own pages, listed by the build: every page that is not marked noindex, then the
+     pages the server makes itself (serverPages in src/_data/site.json). Published apps are not listed. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://tinker.click/</loc></url>
+  <url><loc>https://tinker.click/licence/</loc></url>
+  <url><loc>https://tinker.click/privacy/</loc></url>
+  <url><loc>https://tinker.click/tos/</loc></url>
+  <url><loc>https://tinker.click/downloads/</loc></url>
+</urlset>

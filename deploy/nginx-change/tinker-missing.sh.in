@@ -1,0 +1,228 @@
+#!/bin/sh
+# Add the site's 404 page and old-address redirects (the site repo's service/nginx-missing.conf)
+# to tinker.click's nginx, with no downtime. Runs on the server as root, read from stdin; build.py
+# fills in the snippet from service/nginx-missing.conf. From the site repo:
+#
+#   python3 deploy/nginx-change/build.py | ssh tinker-click 'sudo -n sh -s -- check'          changes nothing
+#   python3 deploy/nginx-change/build.py | ssh tinker-click 'sudo -n sh -s -- apply SHA256'   SHA256: from check
+#
+# How it keeps nginx up, and keeps a mistake from staying:
+#   - Everything below is a function until the last line, so a connection that drops while the
+#     script is being sent runs none of it. Once it runs, hangups are ignored and the log is on
+#     the server, so a drop cannot stop it halfway.
+#   - It changes nothing when the live config already fails nginx -t, certbot is running, another
+#     run holds the lock, tinker-site is not the file check saw, or the change is already in.
+#   - The new config is tested whole, in a copy of /etc/nginx, before it goes in.
+#   - It goes in by rename, then nginx -t, then reload, never restart: a failed reload leaves
+#     nginx running on the config it had.
+#   - Before and after, it asks nginx on 127.0.0.1 for the same addresses. Only /terms, /terms/,
+#     /cookies and /cookies/ may change, to their redirects. Any other difference puts the old
+#     file back (and the snippet aside), reloads, and checks that every address answers as before.
+set -u
+SITE=/etc/nginx/sites-available/tinker-site
+ENABLED=/etc/nginx/sites-enabled/tinker-site
+SNIPPET=/etc/nginx/snippets/tinker-missing.conf
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+BACKUP=/var/backups/nginx-tinker-missing-$STAMP
+LOG=/var/log/tinker-missing-$STAMP.log
+SNIPPET_SHA=@SNIPPET_SHA@
+
+# scheme host path [nobody: the body may change between two asks]
+PROBES='https tinker.click /
+https tinker.click /privacy/
+https tinker.click /privacy
+https tinker.click /tos/
+https tinker.click /terms
+https tinker.click /terms/
+https tinker.click /cookies
+https tinker.click /cookies/
+https tinker.click /no-such-page-tinker-missing-check
+https tinker.click /404.html
+https tinker.click /no-such.php
+https tinker.click /.git/config
+https tinker.click /robots.txt
+https tinker.click /downloads/
+https tinker.click /downloads/no-such.dmg
+https tinker.click /_tinker/host.js
+https tinker.click /subscribe.php
+https tinker.click /zz-check/no-such-app
+https www.tinker.click /
+http tinker.click /
+https app.tinker.click /
+https app.tinker.click /v1/health nobody
+https tenkts.gepsoft.com /v1/health nobody'
+
+snippet_body() {
+cat <<'SNIPPET_EOF'
+@SNIPPET_BODY@
+SNIPPET_EOF
+}
+
+finish() {
+  [ -z "${W:-}" ] || rm -rf "$W"
+  cat "$LOG" >&3 2>/dev/null
+  exit "$1"
+}
+
+die() {
+  echo "STOP: $*"
+  finish 1
+}
+
+expected_after() {
+  case "$1" in
+    https://tinker.click/terms|https://tinker.click/terms/) echo "301 https://tinker.click/tos/" ;;
+    https://tinker.click/cookies|https://tinker.click/cookies/) echo "301 https://tinker.click/privacy/#cookies" ;;
+  esac
+}
+
+probe_all() {
+  echo "site $(git -c safe.directory=/srv/tinker/site -C /srv/tinker/site rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  printf '%s\n' "$PROBES" | while read -r scheme host path body; do
+    port=443
+    [ "$scheme" = http ] && port=80
+    res=$(curl -sS -m 10 -o "$W/body" -D "$W/head" --resolve "$host:$port:127.0.0.1" \
+      -w '%{http_code} %{redirect_url}' "$scheme://$host$path" 2>/dev/null) || res="000 curl-failed"
+    csp=$(grep -ci '^content-security-policy:' "$W/head" 2>/dev/null)
+    sum=-
+    [ "$body" = nobody ] || sum=$(sha256sum < "$W/body" | cut -c1-16)
+    echo "$scheme://$host$path $res csp=$csp body=$sum"
+    rm -f "$W/body" "$W/head"
+  done
+}
+
+compare() {  # BEFORE AFTER: true when AFTER is BEFORE, but for the four redirects
+  ok=0
+  exec 4<"$2"
+  while IFS= read -r b; do
+    IFS= read -r a <&4 || a="(missing)"
+    want=$(expected_after "${b%% *}")
+    if [ -n "$want" ]; then
+      got=$(printf '%s\n' "$a" | cut -d' ' -f2,3)
+      [ "$got" = "$want" ] || { echo "WRONG    $a  (wanted $want)"; ok=1; }
+    elif [ "$a" != "$b" ]; then
+      echo "CHANGED  before: $b"
+      echo "         after:  $a"
+      ok=1
+    fi
+  done < "$1"
+  exec 4<&-
+  return $ok
+}
+
+build_site() {  # stdin: tinker-site; stdout: the same, with the include before the HTTPS "location / {"
+  awk -v inc="include $SNIPPET;" '
+    !done && /^[ \t]*location \/ [{][ \t]*$/ {
+      ind = $0; sub(/[^ \t].*$/, "", ind)
+      print ind "# The 404 page and the old addresses: service/nginx-missing.conf in the site repo."
+      print ind inc
+      print ""
+      done = 1
+    }
+    { print }'
+}
+
+test_candidate() {  # the whole of /etc/nginx as it will be, in a copy
+  T=$W/etc-nginx
+  cp -rL /etc/nginx "$T" || return 1
+  cp "$W/tinker-site.new" "$T/sites-enabled/tinker-site" || return 1
+  cp "$W/tinker-missing.conf" "$T/snippets/tinker-missing.conf" || return 1
+  grep -rl '/etc/nginx/' "$T" | while IFS= read -r f; do sed -i "s#/etc/nginx/#$T/#g" "$f"; done
+  nginx -t -c "$T/nginx.conf"
+}
+
+preflight() {
+  [ -L "$ENABLED" ] && [ "$(readlink -f "$ENABLED")" = "$SITE" ] || die "$ENABLED is not a link to $SITE"
+  systemctl is-active --quiet nginx || die "nginx is not running"
+  nginx -t || die "the live config fails nginx -t already: fix that first, and do not reload"
+  ! pgrep -x certbot >/dev/null || die "certbot is running; try again in a minute"
+  if grep -q 'tinker-missing.conf' "$SITE"; then
+    echo "ALREADY APPLIED: $SITE includes $SNIPPET"
+    finish 0
+  fi
+  n=$(grep -cE '^[[:space:]]*location / [{][[:space:]]*$' "$SITE")
+  [ "$n" = 1 ] || die "wanted one 'location / {' line in $SITE, found $n"
+  ! grep -nE 'error_page[[:space:]]+404|location = /(terms|cookies|404[.]html)' "$SITE" || die "$SITE already has some of these lines"
+  [ "$(snippet_body | sha256sum | cut -d' ' -f1)" = "$SNIPPET_SHA" ] || die "the snippet in this script is not the site repo's file"
+  [ ! -e /srv/tinker/site/public/404.html ] || die "public/404.html is live already; the before and after check expects it not to be"
+}
+
+rollback() {
+  echo "ROLLING BACK to $BACKUP/tinker-site"
+  # The snippet goes aside with the backup, and the one before it (if any) comes back.
+  [ ! -e "$SNIPPET" ] || mv -f "$SNIPPET" "$BACKUP/tinker-missing.conf.rolled-back"
+  [ ! -e "$BACKUP/tinker-missing.conf" ] || cp -p "$BACKUP/tinker-missing.conf" "$SNIPPET"
+  if cp -p "$BACKUP/tinker-site" "$SITE.prev" && mv -f "$SITE.prev" "$SITE" && nginx -t && systemctl reload nginx; then
+    sleep 2
+    probe_all > "$W/rolled"
+    if cmp -s "$W/before" "$W/rolled"; then
+      echo "ROLLED BACK: every address answers as before"
+    else
+      echo "ROLLED BACK, but some answers differ from before:"
+      diff "$W/before" "$W/rolled"
+    fi
+  else
+    echo "ROLLBACK DID NOT FINISH: nginx keeps running on the config it loaded last. Look now: $SITE, $BACKUP"
+  fi
+  finish 1
+}
+
+apply_change() {
+  mkdir -p "$BACKUP" && chmod 700 "$BACKUP" || die "cannot make $BACKUP; nothing changed"
+  cp -p "$SITE" "$BACKUP/tinker-site" && cmp -s "$SITE" "$BACKUP/tinker-site" || die "the backup of $SITE failed; nothing changed"
+  [ ! -e "$SNIPPET" ] || cp -p "$SNIPPET" "$BACKUP/" || die "the backup of $SNIPPET failed; nothing changed"
+  install -o root -g root -m 644 "$W/tinker-missing.conf" "$SNIPPET" || die "cannot write $SNIPPET; nothing includes it yet"
+  if ! { cp -p "$SITE" "$SITE.next" && cat "$W/tinker-site.new" > "$SITE.next" && mv -f "$SITE.next" "$SITE"; }; then
+    echo "the swap failed"
+    rollback
+  fi
+  echo "swapped in $SITE"
+  nginx -t || { echo "nginx -t failed after the swap"; rollback; }
+  systemctl reload nginx || { echo "the reload failed"; rollback; }
+  sleep 2
+  probe_all > "$W/after"
+  echo "--- answers after:"
+  cat "$W/after"
+  if compare "$W/before" "$W/after"; then
+    echo "APPLIED: only the four redirects changed. The old file: $BACKUP/tinker-site"
+    finish 0
+  fi
+  rollback
+}
+
+main() {
+  trap '' HUP PIPE
+  mode=${1:-}
+  want=${2:-}
+  exec 3>&1
+  exec >>"$LOG" 2>&1 || { echo "cannot write $LOG; run it with sudo" >&3; exit 1; }
+  echo "tinker-missing $mode, $(date -u)"
+  case "$mode" in
+    check) ;;
+    apply) [ -n "$want" ] || die "apply needs the sha256 that check printed" ;;
+    *) die "usage: check | apply SHA256" ;;
+  esac
+  [ "$(id -u)" = 0 ] || die "run it with sudo"
+  { exec 9>/run/tinker-missing.lock && flock -n 9; } || die "another run holds /run/tinker-missing.lock"
+  W=$(mktemp -d /tmp/tinker-missing.XXXXXX) || die "no temporary folder"
+  preflight
+  sha=$(sha256sum "$SITE" | cut -d' ' -f1)
+  echo "tinker-site sha256 $sha"
+  build_site < "$SITE" > "$W/tinker-site.new"
+  echo "--- the change to $SITE:"
+  diff -u "$SITE" "$W/tinker-site.new"
+  snippet_body > "$W/tinker-missing.conf"
+  echo "--- the new config, tested whole in a copy of /etc/nginx:"
+  test_candidate || die "the new config fails nginx -t; nothing changed"
+  probe_all > "$W/before"
+  echo "--- answers now:"
+  cat "$W/before"
+  if [ "$mode" = check ]; then
+    echo "CHECK PASSED; nothing changed. To apply: sudo -n sh -s -- apply $sha"
+    finish 0
+  fi
+  [ "$want" = "$sha" ] || die "tinker-site changed since the check; run check again"
+  apply_change
+}
+
+main "$@"

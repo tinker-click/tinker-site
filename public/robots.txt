@@ -1,0 +1,7 @@
+# tinker.click: search engines and AI assistants may read every page.
+# Kept out: the signup endpoint and published apps' shared data (bookings, answers).
+User-agent: *
+Disallow: /subscribe.php
+Disallow: /*/*/shared
+
+Sitemap: https://tinker.click/sitemap.xml

@@ -1,0 +1,39 @@
+Tinker.Click, the website of Tinker Click
+Copyright (C) 2026 Gepsoft, Lda and contributors
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License only, with the
+additional permission below. A few files are under the MIT License
+instead; they are listed at the end of this file.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program, in the file LICENSE. If not, see
+<https://www.gnu.org/licenses/>.
+
+
+ADDITIONAL PERMISSION (GNU AGPL version 3, section 7)
+
+You may convey this program through an application store (such as the
+Apple App Store, Mac App Store, Google Play or Microsoft Store) even where
+that store's terms impose restrictions this licence would otherwise
+forbid, provided that the complete Corresponding Source of the conveyed
+version stays publicly available under this licence, at no charge.
+
+
+FILES UNDER THE MIT LICENSE
+
+The files below are not under the GNU Affero General Public License. They
+are licensed under the MIT License, whose text is in the file LICENSE-MIT.
+They are copies of the widget kit and the bridge runtime of Tinker Click,
+which published apps build on.
+
+  service/runtime/widget_kit.js
+  service/runtime/widget_kit.css
+  service/runtime/widget_runtime.css
+  service/runtime/widget_runtime.js

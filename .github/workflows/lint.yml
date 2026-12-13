@@ -1,0 +1,27 @@
+name: Lint
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax check
+        run: python -m py_compile service/subscribe_service.py service/pages_service.py
+      - name: Tests
+        run: python service/test_service.py
+      - name: Account deletion tests
+        run: python service/test_delete.py
+      - name: Published pages tests
+        run: python service/test_pages.py
+      - name: Asset stamps are current
+        run: python tools/stamp_assets.py --check
+      - name: public/ fits the server
+        run: python tools/check_public.py

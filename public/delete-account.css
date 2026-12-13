@@ -1,0 +1,12 @@
+/* The request form on /delete-account/, on top of /assets/css/style.css. */
+.request-form { display: grid; gap: 8px; max-width: 420px; margin: 20px 0 12px; }
+.request-form label { font-size: 0.875rem; font-weight: 500; color: var(--ink); }
+.request-form input {
+  width: 100%; margin-bottom: 8px; padding: 12px 14px; font-size: 1rem; color: var(--ink);
+  background: var(--bg-raised); border: 1px solid var(--line); border-radius: 14px;
+}
+.request-form .btn { justify-self: start; }
+
+/* Without scripts, the answer is the #part the server sends the browser back to. */
+.legal .request-result { display: none; padding: 16px 20px; border-radius: 14px; background: var(--bg-raised); color: var(--ink); scroll-margin-top: 96px; }
+.legal .request-result:target { display: block; }

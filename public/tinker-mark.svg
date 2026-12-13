@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Tinker mark: one strand of the thinking orb going round, from a fine orange tail to a full blue head (favicon.svg and the PNG icons match; drawn as in concepts/logos.html, H5) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28.8 19.0 L30.4 18.0 L32.1 17.1 L33.8 16.3 L35.6 15.5" stroke="#ff5f00" stroke-width="1.11"/>
+    <path d="M35.6 15.5 L37.4 14.9 L39.2 14.4 L41.1 13.9 L42.9 13.6" stroke="#ff5f00" stroke-width="1.39"/>
+    <path d="M42.9 13.6 L44.8 13.3 L46.7 13.2 L48.6 13.1 L50.5 13.2" stroke="#ff5f00" stroke-width="1.65"/>
+    <path d="M50.5 13.2 L52.3 13.3 L54.2 13.6 L56.0 13.9 L57.9 14.3" stroke="#ff5f00" stroke-width="1.90"/>
+    <path d="M57.9 14.3 L59.7 14.8 L61.4 15.4 L63.1 16.1 L64.8 16.9" stroke="#ff5f00" stroke-width="2.14"/>
+    <path d="M64.8 16.9 L66.5 17.7 L68.1 18.7 L69.6 19.7 L71.1 20.8" stroke="#ff5f00" stroke-width="2.38"/>
+    <path d="M71.1 20.8 L72.5 21.9 L73.9 23.2 L75.2 24.5 L76.4 25.8" stroke="#ff5f00" stroke-width="2.61"/>
+    <path d="M76.4 25.8 L77.5 27.3 L78.6 28.7 L79.6 30.3 L80.5 31.8" stroke="#ff5f00" stroke-width="2.84"/>
+    <path d="M80.5 31.8 L81.3 33.4 L82.1 35.1 L82.8 36.8 L83.3 38.5" stroke="#f06010" stroke-width="3.07"/>
+    <path d="M83.3 38.5 L83.8 40.2 L84.2 42.0 L84.5 43.7 L84.7 45.5" stroke="#e16120" stroke-width="3.30"/>
+    <path d="M84.7 45.5 L84.8 47.3 L84.9 49.1 L84.8 50.8 L84.6 52.6" stroke="#d3612f" stroke-width="3.52"/>
+    <path d="M84.6 52.6 L84.4 54.4 L84.1 56.1 L83.6 57.8 L83.1 59.5" stroke="#c4623f" stroke-width="3.74"/>
+    <path d="M83.1 59.5 L82.6 61.2 L81.9 62.8 L81.1 64.4 L80.3 65.9" stroke="#b5634f" stroke-width="3.96"/>
+    <path d="M80.3 65.9 L79.4 67.4 L78.4 68.9 L77.4 70.2 L76.2 71.6" stroke="#a6645f" stroke-width="4.18"/>
+    <path d="M76.2 71.6 L75.1 72.8 L73.8 74.0 L72.5 75.2 L71.2 76.2" stroke="#97656f" stroke-width="4.40"/>
+    <path d="M71.2 76.2 L69.7 77.2 L68.3 78.1 L66.8 79.0 L65.3 79.7" stroke="#89667f" stroke-width="4.61"/>
+    <path d="M65.3 79.7 L63.7 80.4 L62.1 81.0 L60.5 81.5 L58.9 82.0" stroke="#7a668e" stroke-width="4.83"/>
+    <path d="M58.9 82.0 L57.2 82.3 L55.5 82.6 L53.8 82.8 L52.2 82.8" stroke="#6b679e" stroke-width="5.04"/>
+    <path d="M52.2 82.8 L50.5 82.9 L48.8 82.8 L47.1 82.6 L45.5 82.3" stroke="#5c68ae" stroke-width="5.25"/>
+    <path d="M45.5 82.3 L43.9 82.0 L42.3 81.6 L40.7 81.1 L39.1 80.5" stroke="#4d69be" stroke-width="5.46"/>
+    <path d="M39.1 80.5 L37.6 79.9 L36.1 79.1 L34.7 78.3 L33.3 77.5" stroke="#3e6ace" stroke-width="5.67"/>
+    <path d="M33.3 77.5 L31.9 76.5 L30.7 75.5 L29.4 74.4 L28.2 73.3" stroke="#306add" stroke-width="5.88"/>
+    <path d="M28.2 73.3 L27.1 72.1 L26.1 70.9 L25.1 69.6 L24.2 68.3" stroke="#216bed" stroke-width="6.09"/>
+    <path d="M24.2 68.3 L23.3 66.9 L22.6 65.5 L21.9 64.0 L21.3 62.5" stroke="#126cfd" stroke-width="6.29"/>
+    <path d="M21.3 62.5 L20.7 61.0 L20.3 59.5 L19.9 58.0 L19.6 56.4" stroke="#126cfd" stroke-width="6.50"/>
+    <path d="M19.6 56.4 L19.3 54.8 L19.2 53.3 L19.1 51.7 L19.2 50.1" stroke="#126cfd" stroke-width="6.70"/>
+    <path d="M19.2 50.1 L19.3 48.5 L19.4 47.0 L19.7 45.4 L20.0 43.9" stroke="#126cfd" stroke-width="6.91"/>
+    <path d="M20.0 43.9 L20.4 42.4 L20.9 40.9 L21.5 39.5 L22.1 38.0" stroke="#126cfd" stroke-width="7.11"/>
+    <path d="M22.1 38.0 L22.8 36.7 L23.6 35.3 L24.5 34.0 L25.4 32.8" stroke="#126cfd" stroke-width="7.31"/>
+    <path d="M25.4 32.8 L26.3 31.6 L27.3 30.5 L28.4 29.4 L29.5 28.3" stroke="#126cfd" stroke-width="7.52"/>
+    <path d="M29.5 28.3 L30.7 27.4 L31.9 26.5 L33.2 25.6 L34.5 24.9" stroke="#126cfd" stroke-width="7.72"/>
+    <path d="M34.5 24.9 L35.8 24.2 L37.2 23.5 L38.6 23.0 L40.0 22.5" stroke="#126cfd" stroke-width="7.92"/>
+    <path d="M40.0 22.5 L41.4 22.1 L42.9 21.7 L44.3 21.5 L45.8 21.3" stroke="#126cfd" stroke-width="8.12"/>
+    <path d="M45.8 21.3 L47.3 21.2 L48.8 21.1 L50.3 21.2 L51.7 21.3" stroke="#126cfd" stroke-width="8.32"/>
+    <path d="M51.7 21.3 L53.2 21.5 L54.6 21.7 L56.0 22.1 L57.4 22.5" stroke="#126cfd" stroke-width="8.51"/>
+    <path d="M57.4 22.5 L58.8 23.0 L60.2 23.5 L61.5 24.1 L62.7 24.8" stroke="#126cfd" stroke-width="8.71"/>
+    <path d="M62.7 24.8 L64.0 25.5 L65.2 26.3 L66.3 27.2 L67.4 28.1" stroke="#126cfd" stroke-width="8.91"/>
+    <path d="M67.4 28.1 L68.5 29.1 L69.5 30.1 L70.4 31.2 L71.3 32.3" stroke="#126cfd" stroke-width="9.11"/>
+    <path d="M71.3 32.3 L72.1 33.4 L72.9 34.6 L73.6 35.8 L74.2 37.1" stroke="#126cfd" stroke-width="9.30"/>
+    <path d="M74.2 37.1 L74.8 38.4 L75.3 39.7 L75.7 41.0 L76.1 42.3" stroke="#126cfd" stroke-width="9.50"/>
+  </g>
+</svg>

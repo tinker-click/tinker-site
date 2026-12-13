@@ -1,0 +1,70 @@
+/* Ready-made building blocks for generated apps. Only theme tokens are used,
+   so every theme and light/dark mode applies. Documented in core/prompts/system.md. */
+.tk-app { width: min(100%, 720px); display: flex; flex-direction: column; gap: 16px; margin: auto; }
+.tk-app.wide { width: 100%; max-width: none; }
+.tk-row { display: flex; align-items: center; gap: 8px; }
+.tk-col { display: flex; flex-direction: column; gap: 8px; }
+.tk-wrap { flex-wrap: wrap; }
+.tk-grow { flex: 1 1 0; min-width: 0; }
+.tk-end { margin-left: auto; }
+.tk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w, 140px), 1fr)); gap: 8px; }
+.tk-title { margin: 0; font: 600 1.4em/1.2 var(--tk-font-display); }
+.tk-muted { color: var(--tk-muted); }
+.tk-hint { color: var(--tk-muted); font-size: 0.85em; }
+.tk-mono { font-family: var(--tk-mono); }
+.tk-big { font: 600 2.4em/1.1 var(--tk-font-display); font-variant-numeric: tabular-nums; }
+.tk-empty { color: var(--tk-muted); text-align: center; padding: 32px 16px; }
+.tk-err { color: var(--tk-danger); font-size: 0.9em; }
+.tk-ok { color: var(--tk-success); }
+.tk-card {
+  background: var(--tk-surface); border: var(--tk-border-width) solid var(--tk-border);
+  border-radius: var(--tk-radius); box-shadow: var(--tk-shadow); padding: 16px;
+}
+.tk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; cursor: pointer; user-select: none;
+  background: var(--tk-surface); color: var(--tk-fg);
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: var(--tk-radius);
+}
+.tk-btn:hover { background: var(--tk-surface-2); }
+.tk-btn:active { transform: translateY(1px); }
+.tk-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.tk-btn.primary { background: var(--tk-accent); color: var(--tk-accent-fg); border-color: var(--tk-accent); }
+.tk-btn.primary:hover { filter: brightness(1.08); }
+.tk-btn.danger { color: var(--tk-danger); }
+.tk-btn.ghost { background: transparent; border-color: transparent; }
+.tk-btn.ghost:hover { background: var(--tk-surface-2); }
+.tk-btn.icon { padding: 8px; min-width: 2.2em; }
+.tk-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; cursor: pointer;
+  background: var(--tk-surface-2); color: var(--tk-fg); font-size: 0.9em;
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: 999px;
+}
+.tk-chip:hover { border-color: var(--tk-accent); }
+.tk-chip.on { background: var(--tk-accent); color: var(--tk-accent-fg); border-color: var(--tk-accent); }
+.tk-input {
+  width: 100%; padding: 8px 12px; background: var(--tk-surface); color: var(--tk-fg);
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: var(--tk-radius);
+}
+.tk-input:focus { outline: 2px solid var(--tk-accent); outline-offset: -1px; }
+textarea.tk-input { resize: vertical; min-height: 5em; }
+.tk-field { display: flex; flex-direction: column; gap: 4px; }
+.tk-field > label { font-size: 0.85em; color: var(--tk-muted); }
+.tk-table { width: 100%; border-collapse: collapse; }
+.tk-table th, .tk-table td { padding: 8px 10px; text-align: left; border-bottom: var(--tk-border-width) solid var(--tk-border); }
+.tk-table th { color: var(--tk-muted); font-weight: 500; font-size: 0.85em; }
+.tk-table tbody tr:hover { background: var(--tk-surface-2); }
+.tk-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tk-list > * { padding: 8px 10px; border-radius: var(--tk-radius); cursor: pointer; }
+.tk-list > *:hover { background: var(--tk-surface-2); }
+.tk-list > .on { background: var(--tk-surface-2); box-shadow: inset 3px 0 0 var(--tk-accent); }
+.tk-overlay {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(0, 0, 0, 0.45);
+}
+.tk-overlay > .tk-card { width: min(100%, 440px); max-height: 100%; overflow: auto; }
+.tk-toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 60; transform: translateX(-50%);
+  padding: 8px 16px; background: var(--tk-fg); color: var(--tk-bg); border-radius: var(--tk-radius);
+  font-size: 0.9em; pointer-events: none;
+}

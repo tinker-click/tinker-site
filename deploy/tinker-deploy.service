@@ -1,0 +1,23 @@
+[Unit]
+Description=Pull tinker.click site from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=tinkersite
+Group=tinkersite
+ExecStart=/usr/local/bin/tinker-deploy
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/srv/tinker /var/lib/tinkersite
+RestrictAddressFamilies=AF_INET AF_INET6
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+UMask=0022
+TimeoutStartSec=60

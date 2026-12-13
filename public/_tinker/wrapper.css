@@ -1,0 +1,81 @@
+/* The wrapper around a published app, in the Tinker Click look (see /site.css). The page
+   behind the app keeps its quiet neutral, so an app with a see-through background looks as
+   it did on the desktop; the not-found page and the access-code dialog wear the site's paper and ink. */
+@font-face { font-family: "Anton"; src: url("/fonts/Anton-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-wght.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #eee9e2; --bg-raised: #e5dfd6; --ink: #121212; --ink-2: #4b4842; --muted: #7a756c;
+  --line: rgba(18, 18, 18, 0.14); --accent: #2b4dff; --danger: #c8321e;
+  --font-body: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e0f; --bg-raised: #171718; --ink: #eee9e2; --ink-2: #b3aea6; --muted: #8a857d;
+    --line: rgba(238, 233, 226, 0.14); --accent: #7590ff; --danger: #ff7a66;
+  }
+}
+
+html, body { height: 100%; margin: 0; }
+body { background: #f7f7f5; color: var(--ink); font: 15px/1.5 var(--font-body); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1a1a18; }
+}
+iframe#app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+/* The corner badge: the Tk tile, small in the top left; the white one on a light system,
+   the dark one on a dark system (the <picture> in the page). Only the tile takes clicks. */
+#corner {
+  position: fixed; top: 10px; left: 10px; z-index: 3; width: 40px; height: 40px; line-height: 0;
+  border-radius: 22%; box-shadow: 0 2px 10px -2px rgba(0, 0, 0, .35); transition: transform .2s var(--ease);
+}
+#corner:hover { transform: scale(1.08); }
+#corner:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#corner img { display: block; width: 40px; height: 40px; }
+#report {
+  position: fixed; right: 10px; bottom: 10px; z-index: 2;
+  padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: var(--ink); color: var(--bg); opacity: .5; transition: opacity .2s, background-color .2s;
+}
+#report:hover, #report:focus-within { opacity: 1; background: var(--accent); color: #fff; }
+#report a { color: inherit; text-decoration: none; }
+
+/* Not found, or can't be loaded right now. */
+body.missing { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: var(--bg); }
+body.missing main { width: min(560px, 100%); }
+body.missing h1 {
+  margin: 0; padding-bottom: 16px; border-bottom: 4px solid var(--ink);
+  font: 400 clamp(3rem, 12vw, 6rem)/0.9 "Anton", Impact, sans-serif; text-transform: uppercase;
+}
+body.missing p { margin: 20px 0 0; font-size: 1.125rem; color: var(--ink-2); }
+body.missing a {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px;
+  background: var(--ink); color: var(--bg); font-size: 0.9375rem; font-weight: 500; text-decoration: none;
+  transition: background-color .25s var(--ease), color .25s var(--ease);
+}
+body.missing a:hover { background: var(--accent); color: #fff; }
+body.missing a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The access code of a page with shared data (host.js), over the app. */
+dialog#code {
+  width: min(360px, calc(100% - 32px)); box-sizing: border-box; padding: 24px; border: 0; border-radius: 20px;
+  background: var(--bg); color: var(--ink); box-shadow: 0 22px 44px -18px rgba(0, 0, 0, .45);
+}
+dialog#code::backdrop { background: rgba(10, 10, 10, .32); }
+dialog#code p { margin: 0 0 14px; font-size: 1rem; }
+dialog#code p.wrong { margin: 8px 0 0; min-height: 1.2em; color: var(--danger); font-size: 13px; }
+dialog#code p.wrong:empty { display: none; }
+dialog#code input {
+  width: 100%; box-sizing: border-box; padding: 8px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0;
+  background: transparent; color: inherit; font: inherit; font-size: 1.25rem; letter-spacing: 0.04em; outline: 0;
+}
+dialog#code input:focus { border-color: var(--accent); }
+dialog#code .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+dialog#code button, #code-again {
+  height: 40px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: inherit;
+  font: inherit; font-weight: 500; cursor: pointer; transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+dialog#code button:hover { background: var(--ink); color: var(--bg); }
+dialog#code button.primary, #code-again { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+dialog#code button.primary:hover, #code-again:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+dialog#code button:focus-visible, #code-again:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#code-again { position: fixed; left: 50%; bottom: 14px; z-index: 4; transform: translateX(-50%); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .4); }

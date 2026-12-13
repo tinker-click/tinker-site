@@ -1,0 +1,28 @@
+#!/bin/sh
+# Runs as root after tinker-deploy pulls the site (ExecStartPost=+ in
+# tinker-deploy.service.d/install.conf). Copies the site's Python services from the
+# checkout to /opt/tinker-subscribe and restarts the ones that changed.
+# Only named regular files are copied; nothing from the checkout is executed here.
+set -eu
+SRC=/srv/tinker/site/service
+DST=/opt/tinker-subscribe
+changed=""
+
+# put <source> <destination> <unit to restart when it changes>
+put() {
+    [ -f "$1" ] && [ ! -L "$1" ] || return 0
+    cmp -s "$1" "$2" && return 0
+    install -D -m 644 -o root -g root "$1" "$2"
+    case " $changed " in *" $3 "*) ;; *) changed="$changed $3" ;; esac
+}
+
+put "$SRC/subscribe_service.py" "$DST/subscribe_service.py" tinker-subscribe
+put "$SRC/pages_service.py" "$DST/pages_service.py" tinker-pages
+for f in "$SRC"/runtime/*.js "$SRC"/runtime/*.css; do
+    put "$f" "$DST/runtime/$(basename "$f")" tinker-pages
+done
+
+for unit in $changed; do
+    systemctl try-restart "$unit.service"
+    echo "updated $unit"
+done
